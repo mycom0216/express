@@ -14,29 +14,29 @@
 <title>Insert title here</title>
 </head>
 <body>	
-	<form action="http://127.0.0.1:3001/Grade" method="post">
+	<form action="/Grade" method="post">
 		<fieldset>
 			<legend>성적확인프로그램</legend>
 			<table width="500">	
 				<tr>
 					<td>이름</td>
-					<td><input type="text">"name"</td>
+					<td><input type="text" name="name" maxlength="100" required></td>
 				</tr>
 				<tr>
 					<td>JAVA점수</td>
-					<td><input type="text">"java"</td>
+					<td><input type="number" name="java" min="0" max="100" step="1" required></td>
 				</tr>
 				<tr>
 					<td>WEB점수</td>
-					<td><input type="text">"web"</td>
+					<td><input type="number" name="web" min="0" max="100" step="1" required></td>
 				</tr>
 					<tr>
 					<td>IOT점수</td>
-					<td><input type="text">"iot"</td>
+					<td><input type="number" name="iot" min="0" max="100" step="1" required></td>
 				</tr>		
 				<tr>
 					<td>ANDROID점수</td>
-					<td><input type="text">"android"</td>
+					<td><input type="number" name="android" min="0" max="100" step="1" required></td>
 				</tr>		
 				<tr>
 					<td colspan="2"><input type="submit" value="확인하기!"></td>

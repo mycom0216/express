@@ -1,78 +1,52 @@
 const express = require("express");
+const router = express.Router();
 
-const router = express.Router(); // express갖고있는 기능중에 router기능 사용
-
-router.get("/plus", (request, response) => { // /plus라우터 기능정의 및 등록
-
-    console.log("/plus 라우터호출")
-    console.log(parseInt(request.query.num1)+parseInt(request.query.num2));
-    
-    response.writeHead(200, {"Content-Type" : "text/html;charset=utf-8"});
-    response.write("<html>");
-    response.write("<body>");
-    response.write("응답성공<br>");
-    response.write("결과값 : " + (parseInt(request.query.num1)+parseInt(request.query.num2)));
-    response.write("</body>");
-    response.write("</html>");
-    response.end();
-
-});
-
-router.get("/cal", (request, response) => { // /cal라우터 기능정의 및 등록
-    //1. 사용자 입력한 값을 가져오기.
-    let num1 = request.query.num1;
-    let num2 = request.query.num2;
-    let cal = request.query.cal;
-
-    console.log(num1 + cal + num2);
-
-    // 사용자가 입력한 기호에 맞는 연산결과값을 브라우저에 출력하시오. 
-    response.writeHead(200, {"Content-Type": "text/html;charset=utf-8"});
-    response.write("<html>");
-    response.write("<body>");
-    if(cal == "+") {
-        response.write("결과값: " + (parseInt(num1)+parseInt(num2)))
-    }else if(cal == "-") {
-        response.write("결과값: " + (parseInt(num1)-parseInt(num2)))
-    }else if(cal == "*") {
-        response.write("결과값: " + (parseInt(num1)*parseInt(num2)))
-    }  
-
-    response.write("</body>");
-    response.write("</html>");
-    response.end();
-
-})
-
-router.post("/Grade", (request, response) => {
-    let avg = (parseInt(request.body.java) + parseInt(request.body.web)
-    + parseInt(request.body.android) + parseInt(request.body.iot)) / 4
-    response.writeHead(200, {"Content-Type" : "text/html;charset=utf-8"});
-    response.write("<html>");
-    response.write("<body>");
-    response.write("이름 : " + request.body.name + "<br>");
-    response.write("자바 : " + request.body.java + "<br>");
-    response.write("웹 : " + request.body.web + "<br>");
-    response.write("IoT : " + request.body.iot + "<br>");
-    response.write("안드로이드 : " + request.body.android + "<br>");
-    response.write("AVG : " + avg + "<br>");
-    if(avg >= 95){
-        response.write("학점 : A+");
-    }else if(avg >= 90){
-        response.write("학점 : A");
-    }else if(avg >= 85){
-        response.write("학점 : B+");
+function integer(value) {
+    if (typeof value !== "string" || !/^[+-]?\d+$/.test(value.trim())) return null;
+    const n = Number(value);
+    return Number.isSafeInteger(n) ? n : null;
+}
+function escapeHtml(value) {
+    return value.replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+}
+function page(response, body, status = 200) {
+    return response.status(status).type("html").send("<!doctype html><html lang=\"ko\"><meta charset=\"utf-8\"><body>" + body + "</body></html>");
+}
+function calculate(request, response, op) {
+    const a = integer(request.query.num1);
+    const b = integer(request.query.num2);
+    if (a === null || b === null) return page(response, "정수를 입력해 주세요.", 400);
+    let result;
+    switch (op) {
+        case "+": result = a + b; break;
+        case "-": result = a - b; break;
+        case "*": result = a * b; break;
+        case "/":
+            if (b === 0) return page(response, "0으로 나눌 수 없습니다.", 400);
+            result = a / b; break;
+        default: return page(response, "지원하지 않는 연산입니다.", 400);
     }
-    response.write("</body>");
-    response.write("</html>");
-    response.end();
+    if (!Number.isFinite(result) || Math.abs(result) > Number.MAX_SAFE_INTEGER) {
+        return page(response, "계산 범위를 초과했습니다.", 400);
+    }
+    return page(response, "결과값 : " + result);
+}
+router.get("/plus", (req, res) => calculate(req, res, "+"));
+router.get("/cal", (req, res) => calculate(req, res, req.query.cal));
+router.post("/Grade", (req, res) => {
+    const body = req.body || {};
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const scores = ["java", "web", "iot", "android"].map(key => integer(body[key]));
+    if (!name || name.length > 100 || scores.some(x => x === null || x < 0 || x > 100)) {
+        return page(res, "이름과 0~100 사이의 정수 점수를 입력해 주세요.", 400);
+    }
+    const [java, web, iot, android] = scores;
+    const avg = scores.reduce((a,b) => a+b, 0) / scores.length;
+    const grade = avg >= 95 ? "A+" : avg >= 90 ? "A" : avg >= 85 ? "B+" : "기준 미정";
+    return page(res, "이름 : " + escapeHtml(name) + "<br>자바 : " + java +
+        "<br>웹 : " + web + "<br>IoT : " + iot + "<br>안드로이드 : " + android +
+        "<br>AVG : " + avg + "<br>학점 : " + grade);
 });
-
-
-
-
-
-
-
 module.exports = router;
-
