@@ -58,3 +58,13 @@ test("forms are served with valid submission targets", async () => {
         }
     }
 });
+
+test("the homepage links to each runnable exercise", async () => {
+    const home = await request("/");
+    assert.equal(home.status, 200);
+    assert.match(home.body, /<html lang="ko">/);
+    for (const path of ["/ex01plus.html", "/ex02Cal.html", "/ex03Grade.html"]) {
+        assert.ok(home.body.includes('href="' + path + '"'));
+        assert.equal((await request(path)).status, 200);
+    }
+});

@@ -3,6 +3,7 @@ Express 수업용 계산기 및 성적 확인 서버입니다.
 
 ## 실행
 Node.js 22에서 `npm ci`, `npm start`를 실행합니다. 기본 포트는 3001이며 PORT로 변경할 수 있습니다.
+- http://localhost:3001/ — 실습 선택
 - http://localhost:3001/ex01plus.html — 덧셈
 - http://localhost:3001/ex02Cal.html — 사칙연산
 - http://localhost:3001/ex03Grade.html — 성적 확인
