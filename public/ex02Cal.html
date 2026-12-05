@@ -10,6 +10,7 @@
     
     <form action="/cal" method="get">
         <input type="text" name="num1">
+        <!-- 선택 항목에 별도 value가 없으므로 연산자 표시 문자가 cal의 값으로 제출된다. 서버는 허용된 연산자인지 다시 판단한다. -->
         <select name="cal">
             <option>+</option>
             <option>-</option>
