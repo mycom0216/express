@@ -16,6 +16,8 @@ function escapeHtml(value) {
 function page(response, body, status = 200) {
     return response.status(status).type("html").send("<!doctype html><html lang=\"ko\"><meta charset=\"utf-8\"><body>" + body + "</body></html>");
 }
+// 폼 입력은 숫자로 보이더라도 HTTP 요청에서는 문자열입니다.
+// 연산 전에 허용하는 정수 형식인지 검사하고, 생성한 HTML에 사용자 입력을 넣는 경우에는 숫자 변환과 별도로 이스케이프를 적용합니다.
 function calculate(request, response, op) {
     const a = integer(request.query.num1);
     const b = integer(request.query.num2);
